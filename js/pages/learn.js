@@ -3,6 +3,7 @@
   'use strict';
   const C = window.Codry, S = C.state, G = C.game, fx = C.fx, t = C.t, tr = C.tr, esc = C.esc;
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ll = (uk, ru, en) => (S.lang === 'en' ? en : S.lang === 'ru' ? ru : uk);
 
   C.pages.learn = (id, n) => {
     const c = C.courseById(id);
@@ -79,7 +80,7 @@
             <button class="btn ghost sm" id="solBtn">${C.icon('key', 16)} ${t('show_solution')}</button>
             <button class="btn primary sm mobile-only" id="goEditor">${C.icon('code', 16)} ${S.lang === 'en' ? 'Write code' : S.lang === 'ru' ? 'Писать код' : 'Писати код'} ↓</button>
           </div>
-          <div class="hint" id="hintBox" hidden>${tr(step.task.hint)}</div>
+          <div class="hint-steps" id="hintBox" hidden></div>
           <div id="solBox" hidden></div>
         </div>
 
@@ -244,6 +245,7 @@
       body.classList.remove('slide-l', 'slide-r'); void body.offsetWidth; body.classList.add(dir < 0 ? 'slide-r' : 'slide-l');
       body.innerHTML = `<div class="ex-code"></div>
         ${ex.note ? `<p class="ex-note">${C.icon('bulb', 16)} <span>${tr(ex.note)}</span></p>` : ''}
+        ${ex.walk ? `<details class="ex-walk"><summary>${C.icon('eye', 15)} ${ll('Розбір по кроках', 'Разбор по шагам', 'Step-by-step breakdown')}</summary><ol>${ex.walk.map((w) => `<li>${tr(w)}</li>`).join('')}</ol></details>` : ''}
         <div class="ex-actions">
           <button class="btn ghost sm" id="exRun">${C.icon('play', 14)} ${t('run_example')}</button>
           <button class="btn ghost sm" id="exEdit">${C.icon('pencil', 14)} ${t('open_in_editor')}</button>
@@ -279,10 +281,28 @@
     renderExample(1);
 
     // ---------- Підказка та розв’язок ----------
-    document.getElementById('hintBtn').onclick = () => {
+    // Підказки сходинками: спершу легкі (task.hints), наостанок — task.hint.
+    const hintList = [...(step.task.hints || []), step.task.hint].filter(Boolean);
+    let hintShown = 0;
+    const hintBtn = document.getElementById('hintBtn');
+    const hintLabel = () => {
+      if (hintList.length < 2) return;
+      hintBtn.innerHTML = hintShown >= hintList.length
+        ? `${C.icon('bulb', 16)} ${ll('Сховати підказки', 'Скрыть подсказки', 'Hide hints')}`
+        : `${C.icon('bulb', 16)} ${t('show_hint')} ${hintShown + 1}/${hintList.length}`;
+    };
+    hintLabel();
+    hintBtn.onclick = () => {
       const h = document.getElementById('hintBox');
-      if (h.hidden) { h.hidden = false; session.hint = true; G.track('hint'); buddy('wink', t('hint') + ' 👇'); }
-      else h.hidden = true;
+      if (!hintList.length) return;
+      if (hintShown >= hintList.length) { h.hidden = !h.hidden; return; }
+      if (!hintShown) { session.hint = true; G.track('hint'); }
+      const last = hintShown === hintList.length - 1;
+      h.insertAdjacentHTML('beforeend', `<div class="hint${last && hintList.length > 1 ? ' hint-last' : ''}">${hintList.length > 1 ? `<b class="hint-n">${t('hint')} ${hintShown + 1}</b> ` : ''}${tr(hintList[hintShown])}</div>`);
+      h.hidden = false;
+      hintShown++;
+      hintLabel();
+      buddy('wink', hintShown < hintList.length ? ll('Спробуй сам, а якщо ні — ще одна підказка 👇', 'Попробуй сам, а если нет — ещё одна подсказка 👇', 'Try it yourself — or take another hint 👇') : t('hint') + ' 👇');
     };
     document.getElementById('solBtn').onclick = async () => {
       if (!(await fx.confirm(t('confirm_solution')))) return;
@@ -291,6 +311,7 @@
       box.hidden = false;
       box.innerHTML = `<div class="sol"><div class="card-label">${C.icon('key', 16)} ${t('solution')}</div></div>`;
       box.firstChild.appendChild(C.highlight(step.task.solution, c.lang));
+      if (step.task.explain) box.firstChild.insertAdjacentHTML('beforeend', `<div class="sol-explain"><b>${C.icon('bulb', 15)} ${ll('Чому це працює', 'Почему это работает', 'Why this works')}</b>${tr(step.task.explain)}</div>`);
       const b = C.el(`<button class="btn ghost sm">${C.icon('pencil', 14)} ${t('open_in_editor')}</button>`);
       b.onclick = () => editor.setValue(step.task.solution);
       box.firstChild.appendChild(b);

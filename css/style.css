@@ -1136,3 +1136,21 @@ body.modal-open { overflow: hidden; }
 .video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 854; background: #000; }
 :root[data-theme="light"] .video-frame { box-shadow: 0 14px 36px rgba(15,23,42,.15); }
 @media (max-width: 600px) { .video-frame { border-radius: 12px; } }
+
+/* Підказки сходинками, розбір прикладів, пояснення розв’язку та помилок */
+.hint-steps { display: grid; gap: 8px; margin-top: 12px; }
+.hint-steps .hint { margin-top: 0; }
+.hint-steps .hint-last { border-style: solid; }
+.hint-n { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 99px; font-size: .78rem; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.ex-walk { margin: 10px 0 4px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--line, color-mix(in srgb, var(--text) 10%, transparent)); }
+.ex-walk summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.ex-walk ol { margin: 10px 0 2px; padding-left: 22px; display: grid; gap: 6px; font-size: .94rem; }
+.sol-explain { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.sol-explain > b { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.sol-explain p:last-child, .sol-explain ul:last-child { margin-bottom: 0; }
+.err-help { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; font-family: inherit; white-space: normal; line-height: 1.5; color: var(--text); background: color-mix(in srgb, #f5a524 12%, transparent); border: 1px solid color-mix(in srgb, #f5a524 45%, transparent); }
+.err-help p { margin: 6px 0 0; }
+.err-help-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.err-help-head .ic { color: #f5a524; }
+.err-line { margin-left: auto; padding: 1px 8px; border-radius: 99px; font-size: .8rem; background: color-mix(in srgb, #f5a524 25%, transparent); }
+.err-tip { font-size: .85rem; color: var(--muted); }

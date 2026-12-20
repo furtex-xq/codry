@@ -47,7 +47,14 @@
     const runner = C.runnerOf(lang);
     const status = C.el(`<div class="line muted running-line"><span class="spinner"></span> ${runner === 'remote' ? t('compiling') : t('running')}</div>`);
     consoleEl.appendChild(status);
-    const done = () => { status.remove(); if (!consoleEl.children.length) consoleEl.innerHTML = '<div class="line muted">∅</div>'; return { lines }; };
+    const done = () => {
+      status.remove();
+      if (!consoleEl.children.length) consoleEl.innerHTML = '<div class="line muted">∅</div>';
+      const errText = lines.filter((l) => l.level === 'error').map((l) => l.text).join('\n');
+      const help = errText && C.explainError ? C.explainError(lang, errText) : '';
+      if (help) { consoleEl.insertAdjacentHTML('beforeend', help); consoleEl.scrollTop = consoleEl.scrollHeight; }
+      return { lines };
+    };
     G.track('run');
     if (runner === 'js') { await window.CodryRun.runJS(code, add, { timeoutText: t('timeout') }); return done(); }
     if (runner === 'py') {

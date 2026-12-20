@@ -115,6 +115,8 @@ const norm = (s) => String(s).replace(/\r/g, '').split('\n').map((l) => l.replac
       if (!s.task) { err(`${w}: немає завдання`); return; }
       checkL(s.task.text, `${w}.task.text`); checkL(s.task.hint, `${w}.task.hint`);
       (s.task.how || []).forEach((h, k) => checkL(h, `${w}.how${k}`));
+      (s.task.hints || []).forEach((h, k) => checkL(h, `${w}.hints${k}`)); checkL(s.task.explain, `${w}.explain`);
+      (s.examples || []).forEach((e, k) => (e.walk || []).forEach((x, j) => checkL(x, `${w}.ex${k}.walk${j}`)));
       if (!s.task.solution) err(`${w}: немає розв’язку`);
       const web = c.lang === 'html' || c.lang === 'css';
       if (!web && c.lang !== 'sql' && s.task.expected == null && !s.task.check) err(`${w}: немає expected/check`);
